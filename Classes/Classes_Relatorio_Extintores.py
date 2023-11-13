@@ -1,18 +1,16 @@
 from PyQt5.QtWidgets import (
-    QLabel, QLineEdit, QFileDialog, QSizePolicy, QPushButton, QHeaderView, QDialog, QVBoxLayout, QWidget, QTableWidget,
-    QTableWidgetItem,
+    QLabel, QLineEdit, QFileDialog, QSizePolicy, QPushButton, QHeaderView, QDialog, QVBoxLayout, QTableWidget, QTableWidgetItem,
     QFormLayout, QMessageBox, QHBoxLayout, QComboBox
 )
 from PyQt5.QtGui import QFont, QFontMetricsF
 from Classes.Classes_Modelos import Extintor
-from Classes.Classes_Selecao import SelecaoExtintores, SelecaoLocais
+from Classes.Classes_Selecao import SelecaoLocais
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Spacer, Paragraph
 from reportlab.lib.pagesizes import landscape, letter
 from reportlab.lib import colors
 from reportlab.lib.units import inch
 from reportlab.lib.styles import getSampleStyleSheet
 from io import BytesIO
-
 
 class RelatoriosExtintorForm(QDialog):
     def __init__(self, parent, session):
@@ -21,9 +19,9 @@ class RelatoriosExtintorForm(QDialog):
         self.parent = parent
         self.session = session
 
-        self.setWindowTitle("Relatórios de Extintor")
+        self.setWindowTitle("Street On Fire - Relatórios de Extintor")
         self.setGeometry(100, 100, 800, 600)
-
+        self.setStyleSheet("background-color: #f66370;")
         layout = QVBoxLayout()
 
         # Formulário de entrada de extintores
@@ -80,18 +78,15 @@ class RelatoriosExtintorForm(QDialog):
 
         button_layout = QHBoxLayout()
         self.carregar_button = QPushButton("Carregar")
-        self.carregar_button.setStyleSheet(
-            "background-color: #008CBA; color: white; padding: 10px 20px; border: none; font-size: 16px;")
+        self.carregar_button.setStyleSheet("background-color: #008CBA; color: white; padding: 10px 20px; border: none; font-size: 16px;")
         self.carregar_button.clicked.connect(self.carregar_extintores)
 
         self.btn_limpar_filtros = QPushButton("Limpar Filtros")
-        self.btn_limpar_filtros.setStyleSheet(
-            "background-color: #f44336; color: white; padding: 10px 20px; border: none; font-size: 16px;")
+        self.btn_limpar_filtros.setStyleSheet("background-color: #f44336; color: white; padding: 10px 20px; border: none; font-size: 16px;")
         self.btn_limpar_filtros.clicked.connect(self.limpar_tabela)
 
         self.gerar_relatorio_button = QPushButton("Gerar Relatório")
-        self.gerar_relatorio_button.setStyleSheet(
-            "background-color: #4CAF50; color: white; padding: 10px 20px; border: none; font-size: 16px;")
+        self.gerar_relatorio_button.setStyleSheet("background-color: #4CAF50; color: white; padding: 10px 20px; border: none; font-size: 16px;")
         self.gerar_relatorio_button.clicked.connect(self.gerar_relatorio)
 
         button_layout.addWidget(self.carregar_button)
@@ -115,8 +110,8 @@ class RelatoriosExtintorForm(QDialog):
 
         for extintor in extintores:
             if (tipo_filtro == "Todos" or tipo_filtro in extintor.tipo) and \
-                    (not localizacao_filtro or localizacao_filtro.lower() in extintor.localizacao.lower()) and \
-                    (status_filtro == "Todos" or status_filtro in extintor.status):
+               (not localizacao_filtro or localizacao_filtro.lower() in extintor.localizacao.lower()) and \
+               (status_filtro == "Todos" or status_filtro in extintor.status):
                 extintores_filtrados.append(extintor)
 
         for extintor in extintores_filtrados:
@@ -265,4 +260,3 @@ class RelatoriosExtintorForm(QDialog):
                 QMessageBox.information(self, "Sucesso", "PDF exportado com sucesso.")
             except Exception as e:
                 QMessageBox.critical(self, "Erro", f"Erro ao exportar PDF: {str(e)}")
-

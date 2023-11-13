@@ -5,12 +5,11 @@ from sqlalchemy import func
 from PyQt5.QtGui import QColor, QFont, QIcon
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
-    QPushButton, QTableWidgetItem, QHeaderView, QLineEdit,
+    QPushButton, QTableWidgetItem, QHeaderView,  QLineEdit,
     QVBoxLayout, QDialog, QTableWidget, QSizePolicy, QAbstractItemView,
     QHBoxLayout, QMessageBox, QScrollArea, QInputDialog, QGroupBox, QTabWidget,
     QTableWidgetItem, QWidget, QLabel
 )
-
 
 class SelecaoResponsavel(QDialog):
     def __init__(self, session):
@@ -18,8 +17,9 @@ class SelecaoResponsavel(QDialog):
         self.session = session
         self.selected_responsavel = None
 
-        self.setWindowTitle("Responsáveis Cadastrados")
+        self.setWindowTitle("Street On Fire - Seleção de Responsavel")
         self.setFixedSize(800, 500)  # Ajuste o tamanho conforme necessário
+        self.setStyleSheet("background-color: #b1d0e5;")
 
         self.responsaveis = []
 
@@ -64,6 +64,7 @@ class SelecaoResponsavel(QDialog):
             }
         """)
         self.select_button.clicked.connect(self.select_responsavel)
+        self.table.doubleClicked.connect(self.select_responsavel)
 
         # Layout
         layout = QVBoxLayout()
@@ -113,7 +114,7 @@ class SelecaoResponsavel(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -127,8 +128,8 @@ class SelecaoResponsavel(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def load_responsaveis(self, responsaveis=None):
         if responsaveis is not None:
             self.responsaveis = responsaveis
@@ -156,8 +157,7 @@ class SelecaoResponsavel(QDialog):
         if search_text.isdigit():
             responsaveis = self.session.query(Responsavel).filter(Responsavel.nome == search_text).all()
         else:
-            responsaveis = self.session.query(Responsavel).filter(Responsavel.nome.ilike(
-                f'%{search_text}%')).all()  # Alterado de 'like' para 'ilike' para ser case-insensitive
+            responsaveis = self.session.query(Responsavel).filter(Responsavel.nome.ilike(f'%{search_text}%')).all()  # Alterado de 'like' para 'ilike' para ser case-insensitive
 
         self.table.setRowCount(len(responsaveis))
 
@@ -184,8 +184,7 @@ class SelecaoResponsavel(QDialog):
                 item = table.item(row, col)
                 if item is not None:
                     item.setBackground(QColor(background_color))
-                    item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-
+                    item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)                  
 
 class SelecaoExtintores(QDialog):
     def __init__(self, session):
@@ -193,11 +192,11 @@ class SelecaoExtintores(QDialog):
         self.session = session
         self.selected_extintor = None
 
-        self.setWindowTitle("Relatório de Extintores")
+        self.setWindowTitle("Street On Fire - Seleção de Extintores")
         self.setFixedSize(1000, 500)  # Ajuste o tamanho conforme necessário
 
         self.extintores = []
-
+        
         # Campo de pesquisa por código de barras
         self.search_codigo_barras_input = QLineEdit()
         self.search_codigo_barras_input.setPlaceholderText("Pesquisar por Código de Barra")
@@ -210,7 +209,7 @@ class SelecaoExtintores(QDialog):
             }
         """)
         self.search_codigo_barras_input.textChanged.connect(self.search_extintores_codigo_barras)
-
+        
         # Campo de pesquisa geral
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Pesquisar Extintores")
@@ -252,6 +251,7 @@ class SelecaoExtintores(QDialog):
             }
         """)
         self.select_button.clicked.connect(self.select_extintor)
+        self.table.doubleClicked.connect(self.select_extintor)
 
         # Layout
         layout = QVBoxLayout()
@@ -302,7 +302,7 @@ class SelecaoExtintores(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -316,8 +316,8 @@ class SelecaoExtintores(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def select_extintor(self):
         selected_row = self.table.currentRow()
         if selected_row >= 0:
@@ -344,16 +344,15 @@ class SelecaoExtintores(QDialog):
 
         # Aplicar estilo após preencher a tabela
         self.configure_table_style(self.table)
-
+        
     def search_extintores(self):
         search_text = self.search_input.text().strip()
-
+        
         # Verifique se o texto de pesquisa é um número (ID)
         if search_text.isdigit():
             extintores = self.session.query(Extintor).filter(Extintor.id == int(search_text)).all()
         else:
-            extintores = self.session.query(Extintor).filter(
-                Extintor.localizacao.ilike(f'%{search_text}%') | Extintor.tipo.ilike(f'%{search_text}%')).all()
+            extintores = self.session.query(Extintor).filter(Extintor.localizacao.ilike(f'%{search_text}%') | Extintor.tipo.ilike(f'%{search_text}%')).all()
 
         self.table.setRowCount(len(extintores))
 
@@ -369,15 +368,14 @@ class SelecaoExtintores(QDialog):
 
         # Aplicar estilo após preencher a tabela
         self.configure_table_style(self.table)
-
+        
     def search_extintores_codigo_barras(self):
         search_codigo_barras = self.search_codigo_barras_input.text().strip()
 
         extintores = []
 
         # Procurar por código de barras
-        extintores = self.session.query(Extintor).filter(
-            Extintor.codigo_barras.ilike(f'%{search_codigo_barras}%')).all()
+        extintores = self.session.query(Extintor).filter(Extintor.codigo_barras.ilike(f'%{search_codigo_barras}%')).all()
 
         self.table.setRowCount(len(extintores))
 
@@ -387,7 +385,7 @@ class SelecaoExtintores(QDialog):
             self.table.setItem(row, 2, QTableWidgetItem(extintor.tipo))
             self.table.setItem(row, 3, QTableWidgetItem(extintor.status))
             self.table.setItem(row, 4, QTableWidgetItem(extintor.codigo_barras))
-
+            
         # Configurar a largura da coluna para preencher todo o espaço disponível na tabela
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
 
@@ -404,14 +402,13 @@ class SelecaoExtintores(QDialog):
                     item.setBackground(QColor(background_color))
                     item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
-
 class SelecaoLocais(QDialog):
     def __init__(self, session):
         super().__init__()
         self.session = session
 
         self.resize(500, 600)
-        self.setWindowTitle("Cadastro de Locais/Setores")
+        self.setWindowTitle("Street On Fire - Seleção de Locais/Setores")
         self.selected_local = None
 
         self.table = QTableWidget()
@@ -424,19 +421,17 @@ class SelecaoLocais(QDialog):
 
         self.search_input = QLineEdit()
         self.search_input.setPlaceholderText("Pesquisar Locais/Setores")
-        self.search_input.setStyleSheet(
-            "QLineEdit { border: 1px solid #ccc; border-radius: 5px; padding: 5px; font-size: 16px; }")
+        self.search_input.setStyleSheet("QLineEdit { border: 1px solid #ccc; border-radius: 5px; padding: 5px; font-size: 16px; }")
         self.search_input.textChanged.connect(self.search_items)
 
         self.add_button = QPushButton("Adicionar Locais/Setores")
-        self.add_button.setStyleSheet(
-            "QPushButton { background-color: #4CAF50; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 16px; }")
+        self.add_button.setStyleSheet("QPushButton { background-color: #4CAF50; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 16px; }")
         self.add_button.clicked.connect(self.add_local)
 
         self.select_button = QPushButton("Selecionar")
-        self.select_button.setStyleSheet(
-            "QPushButton { background-color: #0078d4; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 16px; }")
+        self.select_button.setStyleSheet("QPushButton { background-color: #0078d4; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 16px; }")
         self.select_button.clicked.connect(self.select_local)
+        self.table.doubleClicked.connect(self.select_local)
 
         layout = QVBoxLayout()
         layout.addWidget(self.search_input)
@@ -488,7 +483,7 @@ class SelecaoLocais(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -502,8 +497,8 @@ class SelecaoLocais(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def load_items(self):
         locais = self.session.query(Local).order_by(Local.name).all()
         self.items = [local.name for local in locais]
@@ -542,8 +537,7 @@ class SelecaoLocais(QDialog):
                     new_local = Local(name=local_nome)
                     self.session.add(new_local)
                     self.session.commit()
-                    QMessageBox.information(self, "Local/Setor Adicionado",
-                                            "O novo local/setor foi adicionado com sucesso.")
+                    QMessageBox.information(self, "Local/Setor Adicionado", "O novo local/setor foi adicionado com sucesso.")
                     self.load_items()
 
     def select_local(self):
@@ -553,17 +547,16 @@ class SelecaoLocais(QDialog):
             self.accept()
 
     def aplicar_estilo_tabela(self, table):
-        for row in range(table.rowCount()):
-            if row % 2 == 0:
-                background_color = "#ffffff"  # Cor para linhas pares (branca)
-            else:
-                background_color = "#a0c1e5"  # Cor para linhas ímpares (cinza claro)
+            for row in range(table.rowCount()):
+                if row % 2 == 0:
+                    background_color = "#ffffff"  # Cor para linhas pares (branca)
+                else:
+                    background_color = "#a0c1e5"  # Cor para linhas ímpares (cinza claro)
 
-            for col in range(table.columnCount()):
-                item = table.item(row, col)
-                if item is not None:
-                    item.setBackground(QColor(background_color))
-
+                for col in range(table.columnCount()):
+                    item = table.item(row, col)
+                    if item is not None:
+                        item.setBackground(QColor(background_color))
 
 class StatusExtintoresAtivos(QDialog):
     def __init__(self, session):
@@ -572,7 +565,7 @@ class StatusExtintoresAtivos(QDialog):
         self.extintores = []
         self.details_dialog = None
 
-        self.setWindowTitle("Relatório de Extintores Ativos")
+        self.setWindowTitle("Street On Fire - Relatório de Extintores Ativos")
         self.setFixedSize(1100, 500)
 
         # Campo de pesquisa
@@ -590,8 +583,7 @@ class StatusExtintoresAtivos(QDialog):
 
         self.table = QTableWidget()
         self.table.setColumnCount(7)
-        self.table.setHorizontalHeaderLabels(
-            ["Código Extintor", "Localização", "Tipo", "Peso", "Data Fabricação", "Data Validade", "Status"])
+        self.table.setHorizontalHeaderLabels(["Código Extintor", "Localização", "Tipo", "Peso", "Data Fabricação", "Data Validade", "Status"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.configure_table_style(self.table)
@@ -648,7 +640,7 @@ class StatusExtintoresAtivos(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -662,7 +654,7 @@ class StatusExtintoresAtivos(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
+            return None  
 
     def mostra_detalhes_extintor(self, item):
         row = item.row()
@@ -684,7 +676,7 @@ class StatusExtintoresAtivos(QDialog):
         for row, extintor in enumerate(self.extintores):
             self.table.setItem(row, 0, QTableWidgetItem(str(extintor.id)))
             self.table.setItem(row, 1, QTableWidgetItem(extintor.localizacao))
-            self.table.setItem(row, 2, QTableWidgetItem(extintor.tipo))
+            self.table.setItem(row, 2, QTableWidgetItem(extintor.tipo))  
             self.table.setItem(row, 3, QTableWidgetItem(f"{extintor.peso} kg"))
             self.table.setItem(row, 4, QTableWidgetItem(extintor.data_fabricacao.strftime('%d-%m-%Y')))
             self.table.setItem(row, 5, QTableWidgetItem(extintor.data_validade.strftime('%d-%m-%Y')))
@@ -732,7 +724,6 @@ class StatusExtintoresAtivos(QDialog):
                     item.setBackground(QColor(background_color))
                     item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
-
 class StatusExtintoresManutencao(QDialog):
     def __init__(self, session):
         super().__init__()
@@ -740,7 +731,7 @@ class StatusExtintoresManutencao(QDialog):
         self.extintores = []
         self.details_dialog = None
 
-        self.setWindowTitle("Relatório de Extintores na Manutenção")
+        self.setWindowTitle("Street On Fire - Relatório de Extintores na Manutenção")
         self.resize(1100, 500)
 
         # Campo de pesquisa
@@ -758,8 +749,7 @@ class StatusExtintoresManutencao(QDialog):
 
         self.table = QTableWidget()
         self.table.setColumnCount(7)
-        self.table.setHorizontalHeaderLabels(
-            ["Codigo Extintor", "Localização", "Tipo", "Peso", "Data Fabricação", "Data Validade", "Status"])
+        self.table.setHorizontalHeaderLabels(["Codigo Extintor", "Localização", "Tipo", "Peso", "Data Fabricação", "Data Validade", "Status"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.configure_table_style(self.table)
@@ -816,7 +806,7 @@ class StatusExtintoresManutencao(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -830,8 +820,8 @@ class StatusExtintoresManutencao(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def mostra_detalhes_extintor(self, item):
         row = item.row()
         extintor_id = self.table.item(row, 0).text()
@@ -900,7 +890,6 @@ class StatusExtintoresManutencao(QDialog):
                     item.setBackground(QColor(background_color))
                     item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
-
 class StatusExtintoresDescartados(QDialog):
     def __init__(self, session):
         super().__init__()
@@ -908,7 +897,7 @@ class StatusExtintoresDescartados(QDialog):
         self.extintores = []
         self.details_dialog = None
 
-        self.setWindowTitle("Relatório de Extintores Descartados")
+        self.setWindowTitle("Street On Fire - Relatório de Extintores Descartados")
         self.resize(1100, 500)
 
         # Campo de pesquisa
@@ -926,8 +915,7 @@ class StatusExtintoresDescartados(QDialog):
 
         self.table = QTableWidget()
         self.table.setColumnCount(7)
-        self.table.setHorizontalHeaderLabels(
-            ["Codigo Extintor", "Localização", "Tipo", "Peso", "Data Fabricação", "Data Validade", "Status"])
+        self.table.setHorizontalHeaderLabels(["Codigo Extintor", "Localização", "Tipo", "Peso", "Data Fabricação", "Data Validade", "Status"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.configure_table_style(self.table)
@@ -984,7 +972,7 @@ class StatusExtintoresDescartados(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -998,8 +986,8 @@ class StatusExtintoresDescartados(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def mostra_detalhes_extintor(self, item):
         row = item.row()
         extintor_id = self.table.item(row, 0).text()
@@ -1068,7 +1056,6 @@ class StatusExtintoresDescartados(QDialog):
                     item.setBackground(QColor(background_color))
                     item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
-
 class StatusExtintoresVazios(QDialog):
     def __init__(self, session):
         super().__init__()
@@ -1076,7 +1063,7 @@ class StatusExtintoresVazios(QDialog):
         self.extintores = []
         self.details_dialog = None
 
-        self.setWindowTitle("Relatório de Extintores Vazios")
+        self.setWindowTitle("Street On Fire - Relatório de Extintores Vazios")
         self.resize(1100, 500)
 
         # Campo de pesquisa
@@ -1094,8 +1081,7 @@ class StatusExtintoresVazios(QDialog):
 
         self.table = QTableWidget()
         self.table.setColumnCount(7)
-        self.table.setHorizontalHeaderLabels(
-            ["Codigo Extintor", "Localização", "Tipo", "Peso", "Data Fabricação", "Data Validade", "Status"])
+        self.table.setHorizontalHeaderLabels(["Codigo Extintor", "Localização", "Tipo", "Peso", "Data Fabricação", "Data Validade", "Status"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.configure_table_style(self.table)
@@ -1152,7 +1138,7 @@ class StatusExtintoresVazios(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -1166,8 +1152,8 @@ class StatusExtintoresVazios(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def mostra_detalhes_extintor(self, item):
         row = item.row()
         extintor_id = self.table.item(row, 0).text()
@@ -1236,7 +1222,6 @@ class StatusExtintoresVazios(QDialog):
                     item.setBackground(QColor(background_color))
                     item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
-
 class StatusExtintoresVencidos(QDialog):
     def __init__(self, session):
         super().__init__()
@@ -1244,7 +1229,7 @@ class StatusExtintoresVencidos(QDialog):
         self.extintores = []
         self.details_dialog = None
 
-        self.setWindowTitle("Relatório de Extintores Vencidos")
+        self.setWindowTitle("Street On Fire - Relatório de Extintores Vencidos")
         self.resize(1100, 500)
 
         # Campo de pesquisa
@@ -1262,9 +1247,7 @@ class StatusExtintoresVencidos(QDialog):
 
         self.table = QTableWidget()
         self.table.setColumnCount(8)
-        self.table.setHorizontalHeaderLabels(
-            ["Código Extintor", "Localização", "Tipo", "Status", "Responsavel", "Data Registro", "Data Manutenção",
-             "Data Validade"])
+        self.table.setHorizontalHeaderLabels(["Código Extintor", "Localização", "Tipo", "Status", "Responsavel", "Data Registro", "Data Manutenção", "Data Validade"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.configure_table_style(self.table)
@@ -1321,7 +1304,7 @@ class StatusExtintoresVencidos(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -1335,7 +1318,7 @@ class StatusExtintoresVencidos(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
+            return None  
 
     def mostra_detalhes_checklist(self, item):
         row = item.row()
@@ -1356,8 +1339,7 @@ class StatusExtintoresVencidos(QDialog):
 
         # Filtre os registros para encontrar os extintores vencidos com base na sua lógica
         today = date.today()
-        extintores_vencidos = [registro for registro in registros if
-                               registro.validade_manutencao and registro.validade_manutencao < today]
+        extintores_vencidos = [registro for registro in registros if registro.validade_manutencao and registro.validade_manutencao < today]
 
         # Configurar a tabela
         self.table.setRowCount(len(extintores_vencidos))
@@ -1370,36 +1352,32 @@ class StatusExtintoresVencidos(QDialog):
             self.table.setItem(row, 3, QTableWidgetItem(registro.status_extintor))
             self.table.setItem(row, 4, QTableWidgetItem(registro.responsavel))
             self.table.setItem(row, 5, QTableWidgetItem(registro.data_registro.strftime(date_format)))
-            self.table.setItem(row, 6, QTableWidgetItem(
-                registro.data_manutencao.strftime(date_format) if registro.data_manutencao else 'N/A'))
-            self.table.setItem(row, 7, QTableWidgetItem(
-                registro.validade_manutencao.strftime(date_format) if registro.validade_manutencao else 'N/A'))
+            self.table.setItem(row, 6, QTableWidgetItem(registro.data_manutencao.strftime(date_format) if registro.data_manutencao else 'N/A'))
+            self.table.setItem(row, 7, QTableWidgetItem(registro.validade_manutencao.strftime(date_format) if registro.validade_manutencao else 'N/A'))
 
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.configure_table_style(self.table)
 
     def search_extintores(self):
         search_text = self.search_input.text().strip()
-
+        
         # Consulte a tabela de registros para obter os dados relevantes
         registros = self.session.query(Registro).all()
-
+        
         # Filtre os registros para encontrar os extintores vencidos com base na sua lógica
         today = date.today()
         limite_vencimento = today + timedelta(days=30)
-        extintores_vencidos = [registro for registro in registros if
-                               registro.validade_manutencao and registro.validade_manutencao < today]
-
+        extintores_vencidos = [registro for registro in registros if registro.validade_manutencao and registro.validade_manutencao < today]
+        
         # Filtre ainda mais com base no texto de pesquisa (substitua com sua própria lógica de pesquisa)
-        extintores_pesquisados = [registro for registro in extintores_vencidos if
-                                  search_text in registro.localizacao.lower() or
-                                  search_text in registro.tipo.lower() or
-                                  search_text in registro.status_extintor.lower() or
-                                  search_text in registro.responsavel.lower()]
-
+        extintores_pesquisados = [registro for registro in extintores_vencidos if search_text in registro.localizacao.lower() or
+                                search_text in registro.tipo.lower() or
+                                search_text in registro.status_extintor.lower() or
+                                search_text in registro.responsavel.lower()]
+        
         # Configurar a tabela com os resultados da pesquisa
         self.table.setRowCount(len(extintores_pesquisados))
-
+        
         for row, registro in enumerate(extintores_pesquisados):
             date_format = '%d-%m-%Y'  # Use o formato correto (dia-mês-ano)
             self.table.setItem(row, 0, QTableWidgetItem(str(registro.extintor_id)))
@@ -1408,11 +1386,9 @@ class StatusExtintoresVencidos(QDialog):
             self.table.setItem(row, 3, QTableWidgetItem(registro.status_extintor))
             self.table.setItem(row, 4, QTableWidgetItem(registro.responsavel))
             self.table.setItem(row, 5, QTableWidgetItem(registro.data_registro.strftime(date_format)))
-            self.table.setItem(row, 6, QTableWidgetItem(
-                registro.data_manutencao.strftime(date_format) if registro.data_manutencao else 'N/A'))
-            self.table.setItem(row, 7, QTableWidgetItem(
-                registro.validade_manutencao.strftime(date_format) if registro.validade_manutencao else 'N/A'))
-
+            self.table.setItem(row, 6, QTableWidgetItem(registro.data_manutencao.strftime(date_format) if registro.data_manutencao else 'N/A'))
+            self.table.setItem(row, 7, QTableWidgetItem(registro.validade_manutencao.strftime(date_format) if registro.validade_manutencao else 'N/A'))
+        
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.configure_table_style(self.table)
 
@@ -1426,7 +1402,6 @@ class StatusExtintoresVencidos(QDialog):
                     item.setBackground(QColor(background_color))
                     item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
 
-
 class StatusExtintoresAVencer(QDialog):
     def __init__(self, session):
         super().__init__()
@@ -1434,7 +1409,7 @@ class StatusExtintoresAVencer(QDialog):
         self.extintores = []
         self.details_dialog = None
 
-        self.setWindowTitle("Relatório de Extintores Próximos a Vencer")
+        self.setWindowTitle("Street On Fire - Relatório de Extintores Próximos a Vencer")
         self.resize(1100, 500)
 
         # Campo de pesquisa
@@ -1452,13 +1427,11 @@ class StatusExtintoresAVencer(QDialog):
 
         self.table = QTableWidget()
         self.table.setColumnCount(8)
-        self.table.setHorizontalHeaderLabels(
-            ["Código Extintor", "Localização", "Tipo", "Status", "Responsavel", "Data Registro", "Data Manutenção",
-             "Data Validade"])
+        self.table.setHorizontalHeaderLabels(["Código Extintor", "Localização", "Tipo", "Status", "Responsavel", "Data Registro", "Data Manutenção", "Data Validade"])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.table.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
         self.configure_table_style(self.table)
-
+        
         self.table.itemClicked.connect(self.mostra_detalhes_checklist)
 
         self.table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -1511,7 +1484,7 @@ class StatusExtintoresAVencer(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -1525,8 +1498,8 @@ class StatusExtintoresAVencer(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def mostra_detalhes_checklist(self, item):
         row = item.row()
         registro_id = self.table.item(row, 0).text()
@@ -1547,8 +1520,7 @@ class StatusExtintoresAVencer(QDialog):
         # Filtre os registros para encontrar os extintores próximos a vencer com base na sua lógica
         today = date.today()
         limite_vencimento = today + timedelta(days=30)
-        extintores_avencer = [registro for registro in registros if
-                              registro.validade_manutencao and today < registro.validade_manutencao <= limite_vencimento]
+        extintores_avencer = [registro for registro in registros if registro.validade_manutencao and today < registro.validade_manutencao <= limite_vencimento]
 
         # Configurar a tabela
         self.table.setRowCount(len(extintores_avencer))
@@ -1561,36 +1533,32 @@ class StatusExtintoresAVencer(QDialog):
             self.table.setItem(row, 3, QTableWidgetItem(registro.status_extintor))
             self.table.setItem(row, 4, QTableWidgetItem(registro.responsavel))
             self.table.setItem(row, 5, QTableWidgetItem(registro.data_registro.strftime(date_format)))
-            self.table.setItem(row, 6, QTableWidgetItem(
-                registro.data_manutencao.strftime(date_format) if registro.data_manutencao else 'N/A'))
-            self.table.setItem(row, 7, QTableWidgetItem(
-                registro.validade_manutencao.strftime(date_format) if registro.validade_manutencao else 'N/A'))
+            self.table.setItem(row, 6, QTableWidgetItem(registro.data_manutencao.strftime(date_format) if registro.data_manutencao else 'N/A'))
+            self.table.setItem(row, 7, QTableWidgetItem(registro.validade_manutencao.strftime(date_format) if registro.validade_manutencao else 'N/A'))
 
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.configure_table_style(self.table)
 
     def search_extintores(self):
         search_text = self.search_input.text().strip()
-
+        
         # Consulte a tabela de registros para obter os dados relevantes
         registros = self.session.query(Registro).all()
-
+        
         # Filtre os registros para encontrar os extintores vencidos com base na sua lógica
         today = date.today()
         limite_vencimento = today + timedelta(days=30)
-        extintores_avencer = [registro for registro in registros if
-                              registro.validade_manutencao and today < registro.validade_manutencao <= limite_vencimento]
-
+        extintores_avencer = [registro for registro in registros if registro.validade_manutencao and today < registro.validade_manutencao <= limite_vencimento]
+        
         # Filtre ainda mais com base no texto de pesquisa (substitua com sua própria lógica de pesquisa)
-        extintores_pesquisados = [registro for registro in extintores_avencer if
-                                  search_text in registro.localizacao.lower() or
-                                  search_text in registro.tipo.lower() or
-                                  search_text in registro.status_extintor.lower() or
-                                  search_text in registro.responsavel.lower()]
-
+        extintores_pesquisados = [registro for registro in extintores_avencer if search_text in registro.localizacao.lower() or
+                                search_text in registro.tipo.lower() or
+                                search_text in registro.status_extintor.lower() or
+                                search_text in registro.responsavel.lower()]
+        
         # Configurar a tabela com os resultados da pesquisa
         self.table.setRowCount(len(extintores_pesquisados))
-
+        
         for row, registro in enumerate(extintores_pesquisados):
             date_format = '%d-%m-%Y'  # Use o formato correto (dia-mês-ano)
             self.table.setItem(row, 0, QTableWidgetItem(str(registro.extintor_id)))
@@ -1599,11 +1567,9 @@ class StatusExtintoresAVencer(QDialog):
             self.table.setItem(row, 3, QTableWidgetItem(registro.status_extintor))
             self.table.setItem(row, 4, QTableWidgetItem(registro.responsavel))
             self.table.setItem(row, 5, QTableWidgetItem(registro.data_registro.strftime(date_format)))
-            self.table.setItem(row, 6, QTableWidgetItem(
-                registro.data_manutencao.strftime(date_format) if registro.data_manutencao else 'N/A'))
-            self.table.setItem(row, 7, QTableWidgetItem(
-                registro.validade_manutencao.strftime(date_format) if registro.validade_manutencao else 'N/A'))
-
+            self.table.setItem(row, 6, QTableWidgetItem(registro.data_manutencao.strftime(date_format) if registro.data_manutencao else 'N/A'))
+            self.table.setItem(row, 7, QTableWidgetItem(registro.validade_manutencao.strftime(date_format) if registro.validade_manutencao else 'N/A'))
+        
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.configure_table_style(self.table)
 
@@ -1616,7 +1582,6 @@ class StatusExtintoresAVencer(QDialog):
                 if item is not None:
                     item.setBackground(QColor(background_color))
                     item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-
 
 class DetalhesExtintor(QDialog):
     def __init__(self, extintor, session, main_window, parent=None):
@@ -1736,7 +1701,7 @@ class DetalhesExtintor(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -1750,9 +1715,8 @@ class DetalhesExtintor(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
-
+            return None  
+        
 class DetalhesChecklistSelecao(QDialog):
     def __init__(self, registro, session, main_window, parent=None):
         super().__init__(parent)
@@ -1770,16 +1734,11 @@ class DetalhesChecklistSelecao(QDialog):
         extintor_id_label = QLabel(f"ID do Extintor: {registro.extintor_id if registro.extintor_id else 'N/A'}")
         tipo_label = QLabel(f"Tipo de Extintor: {registro.tipo if registro.tipo else 'N/A'}")
         localizacao_label = QLabel(f"Localização: {registro.localizacao if registro.localizacao else 'N/A'}")
-        status_extintor_label = QLabel(
-            f"Status do Extintor: {registro.status_extintor if registro.status_extintor else 'N/A'}")
-        responsavel_label = QLabel(
-            f"Tec. Segurança ou Responsável: {registro.responsavel if registro.responsavel else 'N/A'}")
-        data_registro_label = QLabel(
-            f"Data de Registro: {registro.data_registro.strftime('%d/%m/%Y') if registro.data_registro else 'N/A'}")
-        data_manutencao_label = QLabel(
-            f"Data de Manutenção: {registro.data_manutencao.strftime('%d/%m/%Y') if registro.data_manutencao else 'N/A'}")
-        validade_manutencao_label = QLabel(
-            f"Data de Validade: {registro.validade_manutencao.strftime('%d/%m/%Y') if registro.validade_manutencao else 'N/A'}")
+        status_extintor_label = QLabel(f"Status do Extintor: {registro.status_extintor if registro.status_extintor else 'N/A'}")
+        responsavel_label = QLabel(f"Tec. Segurança ou Responsável: {registro.responsavel if registro.responsavel else 'N/A'}")
+        data_registro_label = QLabel(f"Data de Registro: {registro.data_registro.strftime('%d/%m/%Y') if registro.data_registro else 'N/A'}")
+        data_manutencao_label = QLabel(f"Data de Manutenção: {registro.data_manutencao.strftime('%d/%m/%Y') if registro.data_manutencao else 'N/A'}")
+        validade_manutencao_label = QLabel(f"Data de Validade: {registro.validade_manutencao.strftime('%d/%m/%Y') if registro.validade_manutencao else 'N/A'}")
         observacoes_label = QLabel(f"Observações: {registro.observacoes if registro.observacoes else 'N/A'}")
 
         details_layout.addWidget(extintor_id_label)
@@ -1914,7 +1873,7 @@ class DetalhesChecklistSelecao(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -1928,4 +1887,4 @@ class DetalhesChecklistSelecao(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
+            return None  

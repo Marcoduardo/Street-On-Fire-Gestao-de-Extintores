@@ -7,12 +7,11 @@ from PyQt5.QtCore import Qt, QDateTime, QDate
 from PyQt5.QtGui import QColor, QPalette, QIcon
 from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import (
-    QLabel, QPushButton, QTableWidgetItem, QHeaderView, QLineEdit, QDateEdit,
+    QLabel, QPushButton, QTableWidgetItem, QHeaderView,  QLineEdit, QDateEdit,
     QVBoxLayout, QDialog, QMessageBox, QTextEdit, QTableWidget, QSizePolicy,
     QHBoxLayout, QSpacerItem, QTabWidget, QWidget, QFormLayout, QGroupBox,
     QCheckBox, QAbstractItemView
 )
-
 
 class RegistroChecklist(QDialog):
     def __init__(self, parent, session):
@@ -22,9 +21,9 @@ class RegistroChecklist(QDialog):
         self.session = session
         self.extintor_id = None
 
-        self.setWindowTitle("Registro de Checklist de Extintores")
+        self.setWindowTitle("Street On Fire - Checklist de Extintores")
         self.setGeometry(100, 100, 600, 700)
-
+        self.setStyleSheet("background-color: #f66370;")
         # Defina uma paleta de cores personalizada para o formulário
         palette = QPalette()
         palette.setColor(QPalette.Window, QColor("#f0f0f0"))
@@ -69,8 +68,8 @@ class RegistroChecklist(QDialog):
         self.checklist_layout = QFormLayout()
         self.checklist_inputs = {}
         checklist_items = [
-            "Verificado o Lacre", "Verificado o Manômetro", "Verificado o Suporte",
-            "Verificado a Identificação", "Verificado o Bico/Difusor", "Verificado o Suporte",
+            "Verificado o Lacre", "Verificado o Manômetro", "Verificado o Suporte", 
+            "Verificado a Identificação", "Verificado o Bico/Difusor", "Verificado o Suporte", 
             "Verificado a Localização", "Verificado a Validade", "Verificado a Alavanca/Pistola",
             "Verificado o Reteste", "Extintor Desobstruído", "Verificado a Fixação"
         ]
@@ -166,13 +165,11 @@ class RegistroChecklist(QDialog):
             return
 
         elif validade_manutencao < current_date:
-            QMessageBox.critical(self.parent, "Erro",
-                                 "A data de validade da manutenção não pode ser inferior à data atual.")
+            QMessageBox.critical(self.parent, "Erro", "A data de validade da manutenção não pode ser inferior à data atual.")
             return
 
         elif validade_manutencao == data_manutencao:
-            QMessageBox.critical(self.parent, "Erro",
-                                 "A data de validade da manutenção não pode ser igual à data de manutenção.")
+            QMessageBox.critical(self.parent, "Erro", "A data de validade da manutenção não pode ser igual à data de manutenção.")
             return
 
         # Verifique se já existem registros de checklist para o mesmo extintor e data de manutenção
@@ -222,11 +219,11 @@ class RegistroChecklist(QDialog):
 
                 # Agora, busque todos os extintores com o mesmo id e atualize suas datas também
                 extintores_similares = self.session.query(Extintor).filter(Extintor.id == extintor.id).all()
-
+                
                 for extintor_similar in extintores_similares:
                     extintor_similar.data_ultima_manutencao = data_manutencao
                     extintor_similar.data_proxima_manutencao = validade_manutencao
-
+                
                 self.session.commit()
             else:
                 QMessageBox.warning(self.parent, "Aviso", "Extintor não encontrado.")
@@ -298,15 +295,14 @@ class RegistroChecklist(QDialog):
         else:
             QMessageBox.warning(self.parent, "Aviso", "Extintor não encontrado.")
 
-
 class RegistrosExistenteDialog(QDialog):
     def __init__(self, session, registros_existente):
         super().__init__()
-        self.setWindowTitle("Registros de Checklist Existentes:")
-
+        self.setWindowTitle("Street On Fire - Checklist Existentes:")
+        
         self.details_dialog = None
         self.opcao_selecionada = None
-
+        self.setStyleSheet("background-color: #f66370;")        
         self.session = session
         layout = QVBoxLayout()
 
@@ -403,7 +399,7 @@ class RegistrosExistenteDialog(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -417,8 +413,8 @@ class RegistrosExistenteDialog(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def on_sobrescrever_clicked(self):
         confirmacao = QMessageBox.question(
             self, "Confirmação", "Tem certeza de que deseja sobrescrever todos os checklists anteriores?",
@@ -456,13 +452,13 @@ class RegistrosExistenteDialog(QDialog):
             self.details_dialog.setWindowTitle("Detalhes do Checklist")
             self.details_dialog.exec_()
 
-
 class ChecklistRegistrados(QtWidgets.QWidget):
     def __init__(self, parent, session):
         super().__init__()
         self.parent = parent
         self.session = session
         self.details_dialog = None
+        self.setWindowTitle("Street On Fire - Checklists Cadastrados")
 
         layout = QVBoxLayout()
 
@@ -480,16 +476,14 @@ class ChecklistRegistrados(QtWidgets.QWidget):
         search_layout.addWidget(self.search_line_edit)
         search_layout.addWidget(self.search_button)
         layout.addLayout(search_layout)
-
+        
         # Adicione um espaço em branco entre o botão de pesquisa e a tabela
         spacer_middle = QSpacerItem(40, 10, QSizePolicy.Minimum, QSizePolicy.Fixed)
         layout.addItem(spacer_middle)
 
         self.checklist_table = QTableWidget()
         self.checklist_table.setColumnCount(9)
-        self.checklist_table.setHorizontalHeaderLabels(
-            ["ID Extintor", "Tipo", "Localização", "Status", "Responsavel", "Data Registro", "Data Manutenção",
-             "Validade", "Observações"])
+        self.checklist_table.setHorizontalHeaderLabels(["ID Extintor", "Tipo", "Localização", "Status", "Responsavel", "Data Registro", "Data Manutenção", "Validade", "Observações"])
 
         self.checklist_table.itemClicked.connect(self.mostra_detalhes_checklist)
 
@@ -560,19 +554,14 @@ class ChecklistRegistrados(QtWidgets.QWidget):
         for row, registro in enumerate(registros):
             data_registro = registro.data_registro.strftime('%d/%m/%Y') if registro.data_registro else 'N/A'
             data_manutencao = registro.data_manutencao.strftime('%d/%m/%Y') if registro.data_manutencao else 'N/A'
-            validade_manutencao = registro.validade_manutencao.strftime(
-                '%d/%m/%Y') if registro.validade_manutencao else 'N/A'
+            validade_manutencao = registro.validade_manutencao.strftime('%d/%m/%Y') if registro.validade_manutencao else 'N/A'
             observacoes = registro.observacoes if registro.observacoes else ""
 
-            self.checklist_table.setItem(row, 0,
-                                         QTableWidgetItem(registro.extintor_id if registro.extintor_id else 'N/A'))
+            self.checklist_table.setItem(row, 0, QTableWidgetItem(registro.extintor_id if registro.extintor_id else 'N/A'))
             self.checklist_table.setItem(row, 1, QTableWidgetItem(registro.tipo if registro.tipo else 'N/A'))
-            self.checklist_table.setItem(row, 2,
-                                         QTableWidgetItem(registro.localizacao if registro.localizacao else 'N/A'))
-            self.checklist_table.setItem(row, 3, QTableWidgetItem(
-                registro.status_extintor if registro.status_extintor else 'N/A'))
-            self.checklist_table.setItem(row, 4,
-                                         QTableWidgetItem(registro.responsavel if registro.responsavel else 'N/A'))
+            self.checklist_table.setItem(row, 2, QTableWidgetItem(registro.localizacao if registro.localizacao else 'N/A'))
+            self.checklist_table.setItem(row, 3, QTableWidgetItem(registro.status_extintor if registro.status_extintor else 'N/A'))
+            self.checklist_table.setItem(row, 4, QTableWidgetItem(registro.responsavel if registro.responsavel else 'N/A'))
             self.checklist_table.setItem(row, 5, QTableWidgetItem(data_registro))
             self.checklist_table.setItem(row, 6, QTableWidgetItem(data_manutencao))
             self.checklist_table.setItem(row, 7, QTableWidgetItem(validade_manutencao))
@@ -587,24 +576,19 @@ class ChecklistRegistrados(QtWidgets.QWidget):
         for row, registro in enumerate(registros):
             data_registro = registro.data_registro.strftime('%d/%m/%Y') if registro.data_registro else 'N/A'
             data_manutencao = registro.data_manutencao.strftime('%d/%m/%Y') if registro.data_manutencao else 'N/A'
-            validade_manutencao = registro.validade_manutencao.strftime(
-                '%d/%m/%Y') if registro.validade_manutencao else 'N/A'
+            validade_manutencao = registro.validade_manutencao.strftime('%d/%m/%Y') if registro.validade_manutencao else 'N/A'
             observacoes = registro.observacoes if registro.observacoes else ""
 
-            self.checklist_table.setItem(row, 0,
-                                         QTableWidgetItem(registro.extintor_id if registro.extintor_id else 'N/A'))
+            self.checklist_table.setItem(row, 0, QTableWidgetItem(registro.extintor_id if registro.extintor_id else 'N/A'))
             self.checklist_table.setItem(row, 1, QTableWidgetItem(registro.tipo if registro.tipo else 'N/A'))
-            self.checklist_table.setItem(row, 2,
-                                         QTableWidgetItem(registro.localizacao if registro.localizacao else 'N/A'))
-            self.checklist_table.setItem(row, 3, QTableWidgetItem(
-                registro.status_extintor if registro.status_extintor else 'N/A'))
-            self.checklist_table.setItem(row, 4,
-                                         QTableWidgetItem(registro.responsavel if registro.responsavel else 'N/A'))
+            self.checklist_table.setItem(row, 2, QTableWidgetItem(registro.localizacao if registro.localizacao else 'N/A'))
+            self.checklist_table.setItem(row, 3, QTableWidgetItem(registro.status_extintor if registro.status_extintor else 'N/A'))
+            self.checklist_table.setItem(row, 4, QTableWidgetItem(registro.responsavel if registro.responsavel else 'N/A'))
             self.checklist_table.setItem(row, 5, QTableWidgetItem(data_registro))
             self.checklist_table.setItem(row, 6, QTableWidgetItem(data_manutencao))
             self.checklist_table.setItem(row, 7, QTableWidgetItem(validade_manutencao))
             self.checklist_table.setItem(row, 8, QTableWidgetItem(observacoes))
-
+        
         self.aplicar_estilo_tabela(self.checklist_table)
 
     # Função para estilizar as linhas da tabela
@@ -630,9 +614,8 @@ class ChecklistRegistrados(QtWidgets.QWidget):
                 self.details_dialog.accept()
 
             self.details_dialog = DetalhesChecklist(registro, self.session, self, parent=self)
-            self.details_dialog.setWindowTitle("Detalhes do Checklist")
+            self.details_dialog.setWindowTitle("Street On Fire - Detalhes do Checklist")
             self.details_dialog.exec_()
-
 
 class DetalhesChecklist(QDialog):
     def __init__(self, registro, session, main_window, parent=None):
@@ -640,9 +623,9 @@ class DetalhesChecklist(QDialog):
         self.registro = registro
         self.session = session
         self.main_window = main_window
-
+        
         layout = QVBoxLayout()
-
+        self.setStyleSheet("background-color: #f66370;")
         tab_widget = QTabWidget()
 
         details_widget = QWidget()
@@ -651,16 +634,11 @@ class DetalhesChecklist(QDialog):
         extintor_id_label = QLabel(f"ID do Extintor: {registro.extintor_id if registro.extintor_id else 'N/A'}")
         tipo_label = QLabel(f"Tipo de Extintor: {registro.tipo if registro.tipo else 'N/A'}")
         localizacao_label = QLabel(f"Localização: {registro.localizacao if registro.localizacao else 'N/A'}")
-        status_extintor_label = QLabel(
-            f"Status do Extintor: {registro.status_extintor if registro.status_extintor else 'N/A'}")
-        responsavel_label = QLabel(
-            f"Tec. Segurança ou Responsável: {registro.responsavel if registro.responsavel else 'N/A'}")
-        data_registro_label = QLabel(
-            f"Data de Registro: {registro.data_registro.strftime('%d/%m/%Y') if registro.data_registro else 'N/A'}")
-        data_manutencao_label = QLabel(
-            f"Data de Manutenção: {registro.data_manutencao.strftime('%d/%m/%Y') if registro.data_manutencao else 'N/A'}")
-        validade_manutencao_label = QLabel(
-            f"Data de Validade: {registro.validade_manutencao.strftime('%d/%m/%Y') if registro.validade_manutencao else 'N/A'}")
+        status_extintor_label = QLabel(f"Status do Extintor: {registro.status_extintor if registro.status_extintor else 'N/A'}")
+        responsavel_label = QLabel(f"Tec. Segurança ou Responsável: {registro.responsavel if registro.responsavel else 'N/A'}")
+        data_registro_label = QLabel(f"Data de Registro: {registro.data_registro.strftime('%d/%m/%Y') if registro.data_registro else 'N/A'}")
+        data_manutencao_label = QLabel(f"Data de Manutenção: {registro.data_manutencao.strftime('%d/%m/%Y') if registro.data_manutencao else 'N/A'}")
+        validade_manutencao_label = QLabel(f"Data de Validade: {registro.validade_manutencao.strftime('%d/%m/%Y') if registro.validade_manutencao else 'N/A'}")
         observacoes_label = QLabel(f"Observações: {registro.observacoes if registro.observacoes else 'N/A'}")
 
         details_layout.addWidget(extintor_id_label)
@@ -779,7 +757,7 @@ class DetalhesChecklist(QDialog):
 
     def edita_datas(self):
         edit_datas_dialog = EditarDatasDialog(self.registro, self.session, parent=self)
-        edit_datas_dialog.setWindowTitle("Editar Datas de Validade e Manutenção")
+        edit_datas_dialog.setWindowTitle("Street On Fire - Edição de Datas")
 
         result = edit_datas_dialog.exec_()
 
@@ -791,7 +769,7 @@ class DetalhesChecklist(QDialog):
 
         if registro:
             edit_dialog = EditarRegistro(self.session, registro, self.main_window, parent=self)
-            edit_dialog.setWindowTitle("Editar Checklist")
+            edit_dialog.setWindowTitle("Street On Fire - Edição de Checklist")
 
             result = edit_dialog.exec_()
 
@@ -813,8 +791,7 @@ class DetalhesChecklist(QDialog):
                 self.session.commit()
 
                 QMessageBox.information(self, "Sucesso", "Checklist excluído com sucesso.")
-                self.accept()
-
+                self.accept() 
 
 class EditarRegistro(QDialog):
 
@@ -823,7 +800,6 @@ class EditarRegistro(QDialog):
         self.session = session
         self.registro = registro
         self.main_window = main_window
-        self.setWindowTitle("Editar Checklist")
         self.setGeometry(100, 100, 600, 400)
 
         layout = QFormLayout()
@@ -930,7 +906,7 @@ class EditarRegistro(QDialog):
         else:
             QMessageBox.warning(self, "Aviso", "Nenhum campo pode estar em branco.")
 
-    def mostra_opcoes_responsavel(self, event):
+    def mostra_opcoes_responsavel(self, event):    
         selecao_responsavel = SelecaoResponsavel(self.session)
         result = selecao_responsavel.exec_()
 
@@ -939,7 +915,7 @@ class EditarRegistro(QDialog):
             if selected_responsavel:
                 self.responsavel_input.setText(selected_responsavel)
 
-    def mostra_opcoes_extintores(self, event):
+    def mostra_opcoes_extintores(self, event):    
         selecao_extintores = SelecaoExtintores(self.session)
         result = selecao_extintores.exec_()
 
@@ -960,7 +936,6 @@ class EditarRegistro(QDialog):
             self.status_extintor_input.setText(extintor.status)
         else:
             QMessageBox.warning(self.parent, "Aviso", "Extintor não encontrado.")
-
 
 class EditarDatasDialog(QDialog):
     def __init__(self, registro, session, parent=None):
@@ -1000,8 +975,7 @@ class EditarDatasDialog(QDialog):
         elif nova_manutencao > current_date:
             QMessageBox.critical(self, "Erro", "A data de manutenção não pode ser superior à data atual.")
         elif nova_validade == nova_manutencao:
-            QMessageBox.critical(self, "Erro",
-                                 "A data de validade da manutenção não pode ser igual à data de manutenção.")
+            QMessageBox.critical(self, "Erro", "A data de validade da manutenção não pode ser igual à data de manutenção.")
         else:
             self.registro.validade_manutencao = nova_validade
             self.registro.data_manutencao = nova_manutencao

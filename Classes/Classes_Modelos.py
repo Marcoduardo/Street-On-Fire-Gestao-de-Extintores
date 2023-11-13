@@ -4,7 +4,6 @@ from sqlalchemy.orm import relationship
 
 Base = declarative_base()
 
-
 class Extintor(Base):
     __tablename__ = 'extintores'
 
@@ -30,7 +29,6 @@ class Extintor(Base):
         self.status = status
         self.codigo_barras = codigo_barras
 
-
 class ChecklistItem(Base):
     __tablename__ = 'checklist_items'
 
@@ -38,7 +36,6 @@ class ChecklistItem(Base):
     description = Column(String(255))
     checked = Column(Boolean, default=False)
     registro_id = Column(Integer, ForeignKey('registros.id'))
-
 
 class Registro(Base):
     __tablename__ = 'registros'
@@ -54,9 +51,8 @@ class Registro(Base):
     validade_manutencao = Column(Date)
     observacoes = Column(String)
     baixa = Column(Boolean, default=False)
-
+    
     checklist_items = relationship('ChecklistItem', backref='registro')
-
 
 class Responsavel(Base):
     __tablename__ = 'responsaveis'
@@ -64,15 +60,14 @@ class Responsavel(Base):
     id = Column(Integer, primary_key=True)
     nome = Column(String(255), nullable=False)
     matricula = Column(String(255), nullable=False)
-    telefone = Column(String(255))
-    email = Column(String(255))
+    telefone = Column(String(255)) 
+    email = Column(String(255)) 
     setor = Column(String(255), nullable=False)
 
     def __repr__(self):
         return f"<responsavel(nome='{self.nome}', matricula='{self.matricula}', setor='{self.setor}', superior='{self.superior}')>"
 
-
 class Local(Base):
-    __tablename__ = 'locais'
+    __tablename__ = 'locais'  
     id = Column(Integer, primary_key=True)
     name = Column(String(255), nullable=False)

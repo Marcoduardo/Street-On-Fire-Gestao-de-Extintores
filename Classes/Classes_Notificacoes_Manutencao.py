@@ -1,10 +1,8 @@
-import requests
-import os
-import tempfile
+import requests, os, tempfile
 from datetime import date, timedelta
 from PyQt5.QtWidgets import (
-    QMainWindow, QPushButton, QLabel, QMessageBox, QVBoxLayout, QWidget, QHBoxLayout,
-    QDialog
+    QPushButton, QLabel, QMessageBox, QVBoxLayout, 
+    QWidget, QHBoxLayout, QDialog
 )
 from PyQt5 import QtCore, QtGui
 from PyQt5.QtCore import Qt, pyqtSignal, QTimer, QSize
@@ -12,16 +10,15 @@ from PyQt5.QtGui import QIcon, QImage
 from PyQt5 import QtGui
 from Classes.Classes_Modelos import Registro
 
-
 class Notificacoes(QDialog):
     def __init__(self, parent, session):
         super().__init__(parent)
         self.parent = parent
         self.session = session
 
-        self.setWindowTitle("Notificações de Estoque")
+        self.setWindowTitle("Street On Fire - Notificações de Manutenção")
         self.setGeometry(100, 100, 600, 400)
-
+        self.setStyleSheet("background-color: #f66370;")
         self.notificacoes = []
 
         self.layout = QVBoxLayout()
@@ -66,7 +63,7 @@ class Notificacoes(QDialog):
             print(f"Erro ao baixar a imagem: {e}")
 
         return None
-
+    
     def toggle_notificacoes(self):
         self.mostrar_notificacoes = not self.mostrar_notificacoes
         if self.mostrar_notificacoes:
@@ -87,8 +84,8 @@ class Notificacoes(QDialog):
 
     def closeEvent(self, event):
         resposta = QMessageBox.question(
-            self,
-            "Confirmação",
+            self, 
+            "Confirmação", 
             "Você tem certeza de que deseja fechar a janela?",
             QMessageBox.Yes | QMessageBox.No
         )
@@ -158,7 +155,6 @@ class Notificacoes(QDialog):
         timer.stop()
         aviso_label.deleteLater()
 
-
 class BellWidget(QWidget):
     notificationClicked = pyqtSignal()
 
@@ -179,6 +175,7 @@ class BellWidget(QWidget):
 
     def emit_notificationClicked(self, event):
         self.notificationClicked.emit()
+
 
     @staticmethod
     def new_rect(from_rect: QtCore.QRect, topLeft_dx: int = 0, topLeft_dy: int = 0, w: int = 0, h: int = 0):

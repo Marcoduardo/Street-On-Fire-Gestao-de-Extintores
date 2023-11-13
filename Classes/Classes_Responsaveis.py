@@ -7,21 +7,20 @@ from PyQt5 import QtWidgets
 from PyQt5.QtWidgets import (
     QFormLayout, QSizePolicy, QHBoxLayout,
     QTableWidgetItem, QHeaderView, QTabWidget, QWidget, QVBoxLayout,
-    QTableWidget, QTableWidgetItem, QSpacerItem, QPushButton, QLabel,
+    QTableWidget, QTableWidgetItem, QSpacerItem,  QPushButton, QLabel,
     QLineEdit, QDialog, QMessageBox
 )
 
-
 class FormularioResponsavel(QDialog):
-    def __init__(self, session, main_window, parent=None):
-        super().__init__(parent)
+    def __init__(self, parent, session):
+        super().__init__()
 
+        self.parent = parent
         self.session = session
-        self.main_window = main_window
-        self.exit_form = parent
-        self.setWindowTitle("Cadastro de Responsável")
-        self.setGeometry(100, 100, 400, 300)  # Ajuste o tamanho conforme necessário
 
+        self.setWindowTitle("Street On Fire - Cadastro de Responsável")
+        self.setGeometry(100, 100, 400, 300)  # Ajuste o tamanho conforme necessário
+        self.setStyleSheet("background-color: #f66370;")
         layout = QFormLayout()
 
         self.nome_input = QLineEdit()
@@ -115,7 +114,7 @@ class FormularioResponsavel(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -129,14 +128,14 @@ class FormularioResponsavel(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None   
+        
     def check_existing_responsavel(self, nome, matricula):
         existing_responsavel = self.session.query(Responsavel).filter(
             or_(Responsavel.nome == nome, Responsavel.matricula == matricula)
         ).first()
         return existing_responsavel
-
+    
     def aplicar_mascara_telefone(self):
         texto = self.telefone_input.text()
         if re.match(r'^\(\d{2}\) \d{4,5}-\d{4}$|^\(\d{2}\) \d{4}-\d{4}$', texto):
@@ -157,14 +156,13 @@ class FormularioResponsavel(QDialog):
         existing_responsavel = self.check_existing_responsavel(nome, matricula)
 
         if existing_responsavel:
-            QMessageBox.warning(self, "Aviso",
-                                f"Um responsável com matrícula '{matricula}' já está cadastrado no sistema.")
+            QMessageBox.warning(self, "Aviso", f"Um responsável com matrícula '{matricula}' já está cadastrado no sistema.")
             return
-
+        
         if nome and matricula and telefone and setor:
             try:
                 responsavel = Responsavel(
-                    nome=nome, matricula=matricula,
+                    nome=nome, matricula=matricula, 
                     telefone=telefone, email=email, setor=setor
                 )
 
@@ -185,10 +183,11 @@ class FormularioResponsavel(QDialog):
         else:
             QMessageBox.critical(self, "Erro", "Preencha os campos obrigatorios antes de cadastrar.")
 
+
     def closeEvent(self, event):
         resposta = QMessageBox.question(
-            self,
-            "Confirmação",
+            self, 
+            "Confirmação", 
             "Você tem certeza de que deseja fechar a janela?",
             QMessageBox.Yes | QMessageBox.No
         )
@@ -196,7 +195,6 @@ class FormularioResponsavel(QDialog):
             event.accept()  # Fecha a janela
         else:
             event.ignore()  # Ignora o evento de fechamento
-
 
 class ResponsaveisCadastrados(QtWidgets.QWidget):
     def __init__(self, parent, session):
@@ -207,7 +205,7 @@ class ResponsaveisCadastrados(QtWidgets.QWidget):
 
         layout = QVBoxLayout()
 
-        self.setWindowTitle("Responsáveis Cadastrados")
+        self.setWindowTitle("Street On Fire - Responsáveis Cadastrados")
         self.setGeometry(100, 100, 800, 600)  # Ajuste as dimensões conforme necessário
 
         # Adicione os elementos de pesquisa à interface de usuário na guia de saídas
@@ -281,8 +279,7 @@ class ResponsaveisCadastrados(QtWidgets.QWidget):
     # Função que mostra detalhes do Responsável
     def mostra_detalhes_responsavel(self, item):
         row = item.row()  # Obtém o número da linha do item clicado
-        responsavel_nome = self.responsaveis_table.item(row,
-                                                        0).text()  # Acessa a coluna 0 para obter o nome do Responsável
+        responsavel_nome = self.responsaveis_table.item(row, 0).text()  # Acessa a coluna 0 para obter o nome do Responsável
 
         # Recupere os detalhes do Responsável com base no nome
         responsavel = self.session.query(Responsavel).filter_by(nome=responsavel_nome).first()
@@ -292,7 +289,7 @@ class ResponsaveisCadastrados(QtWidgets.QWidget):
                 self.details_dialog.accept()
 
             self.details_dialog = DetalhesResponsavel(responsavel, self.session, self)
-            self.details_dialog.setWindowTitle("Detalhes do Responsável")
+            self.details_dialog.setWindowTitle("Street On Fire - Detalhes do Responsável")
             self.details_dialog.exec_()
 
     # Função que atualiza a tabela de Responsáveis
@@ -303,16 +300,11 @@ class ResponsaveisCadastrados(QtWidgets.QWidget):
 
             self.responsaveis_table.setRowCount(len(responsaveis))
             for row, responsavel in enumerate(responsaveis):
-                self.responsaveis_table.setItem(row, 0,
-                                                QTableWidgetItem(responsavel.nome if responsavel.nome else "N/A"))
-                self.responsaveis_table.setItem(row, 1, QTableWidgetItem(
-                    responsavel.telefone if responsavel.telefone else "N/A"))
-                self.responsaveis_table.setItem(row, 2,
-                                                QTableWidgetItem(responsavel.email if responsavel.email else "N/A"))
-                self.responsaveis_table.setItem(row, 3, QTableWidgetItem(
-                    responsavel.matricula if responsavel.matricula else "N/A"))
-                self.responsaveis_table.setItem(row, 4,
-                                                QTableWidgetItem(responsavel.setor if responsavel.setor else "N/A"))
+                self.responsaveis_table.setItem(row, 0, QTableWidgetItem(responsavel.nome if responsavel.nome else "N/A"))
+                self.responsaveis_table.setItem(row, 1, QTableWidgetItem(responsavel.telefone if responsavel.telefone else "N/A"))
+                self.responsaveis_table.setItem(row, 2, QTableWidgetItem(responsavel.email if responsavel.email else "N/A"))
+                self.responsaveis_table.setItem(row, 3, QTableWidgetItem(responsavel.matricula if responsavel.matricula else "N/A"))
+                self.responsaveis_table.setItem(row, 4, QTableWidgetItem(responsavel.setor if responsavel.setor else "N/A"))
 
             # Aplicar estilo após preencher a tabela
             self.aplicar_estilo_tabela(self.responsaveis_table)
@@ -337,11 +329,9 @@ class ResponsaveisCadastrados(QtWidgets.QWidget):
         for row, responsavel in enumerate(responsaveis):
             self.responsaveis_table.insertRow(row)
             self.responsaveis_table.setItem(row, 0, QTableWidgetItem(responsavel.nome if responsavel.nome else "N/A"))
-            self.responsaveis_table.setItem(row, 1,
-                                            QTableWidgetItem(responsavel.telefone if responsavel.telefone else "N/A"))
+            self.responsaveis_table.setItem(row, 1, QTableWidgetItem(responsavel.telefone if responsavel.telefone else "N/A"))
             self.responsaveis_table.setItem(row, 2, QTableWidgetItem(responsavel.email if responsavel.email else "N/A"))
-            self.responsaveis_table.setItem(row, 3,
-                                            QTableWidgetItem(responsavel.matricula if responsavel.matricula else "N/A"))
+            self.responsaveis_table.setItem(row, 3, QTableWidgetItem(responsavel.matricula if responsavel.matricula else "N/A"))
             self.responsaveis_table.setItem(row, 4, QTableWidgetItem(responsavel.setor if responsavel.setor else "N/A"))
 
         # Aplicar estilo à tabela, se necessário
@@ -360,14 +350,13 @@ class ResponsaveisCadastrados(QtWidgets.QWidget):
                 if item is not None:
                     item.setBackground(QColor(background_color))
 
-
 class DetalhesResponsavel(QDialog):
     responsavel_editado = pyqtSignal(str)
 
-    def __init__(self, responsavel, session, main_window, parent=None):
+    def __init__(self, responsavel, session, main_window,  parent=None):
         super().__init__(parent)
         self.responsavel = responsavel
-        self.session = session
+        self.session = session 
         self.main_window = main_window
 
         layout = QVBoxLayout()
@@ -376,11 +365,11 @@ class DetalhesResponsavel(QDialog):
 
         details_widget = QWidget()
         details_layout = QVBoxLayout()
-
+        self.setStyleSheet("background-color: #f66370;")
         nome_label = QLabel(f"Nome: {responsavel.nome}")
         matricula_label = QLabel(f"Matrícula: {responsavel.matricula}")
         telefone_label = QLabel(f"Telefone/Ramal: {responsavel.telefone}")
-        email_label = QLabel(f"Email: {responsavel.email}")
+        email_label = QLabel(f"Email: {responsavel.email}")       
         setor_label = QLabel(f"Setor: {responsavel.setor}")
         # Adicione mais informações do Responsável conforme necessário
 
@@ -453,7 +442,7 @@ class DetalhesResponsavel(QDialog):
         }
         """
         self.setStyleSheet(CSS)
-
+        
         icon_url = "https://cdn-icons-png.flaticon.com/128/1366/1366558.png"
 
         web_icon = self.baixa_icones(icon_url)
@@ -491,7 +480,7 @@ class DetalhesResponsavel(QDialog):
         except Exception as e:
             print(f"Erro ao carregar o ícone: {e}")
             return self.carrega_icones_locais(icon_url)
-
+        
     def carrega_icones_locais(self, icon_url):
         # Use o módulo tempfile para obter o diretório de arquivos temporários
         temp_folder = os.path.join(tempfile.gettempdir(), "temp_icons")
@@ -505,14 +494,14 @@ class DetalhesResponsavel(QDialog):
             return icon
         else:
             print(f"Ícone local não encontrado.")
-            return None
-
+            return None  
+        
     def edita_responsavel(self):
         responsavel = self.session.query(Responsavel).filter_by(nome=self.responsavel.nome).first()
 
         if responsavel:
             edit_dialog = EditarResponsavel(self.session, responsavel, self.main_window, parent=self)
-            edit_dialog.setWindowTitle("Editar Responsável")
+            edit_dialog.setWindowTitle("Street On Fire - Edição de Responsável")
             edit_dialog.responsavel_editado.connect(self.handle_responsavel_editado)
 
             result = edit_dialog.exec_()
@@ -542,7 +531,6 @@ class DetalhesResponsavel(QDialog):
                 QMessageBox.information(self, "Sucesso", "Registro excluído com sucesso.")
                 self.accept()  # Feche a janela após a exclusão
 
-
 class EditarResponsavel(QDialog):
     responsavel_editado = pyqtSignal(str)
 
@@ -551,9 +539,8 @@ class EditarResponsavel(QDialog):
         self.session = session
         self.responsavel = responsavel
         self.main_window = main_window
-        self.setWindowTitle("Editar Responsável")
         self.setGeometry(100, 100, 400, 300)  # Ajuste o tamanho conforme necessário
-
+        
         layout = QFormLayout()
 
         self.novo_nome_input = QLineEdit()
@@ -637,7 +624,7 @@ class EditarResponsavel(QDialog):
             self.accept()
         else:
             QMessageBox.warning(self, "Aviso", "Nenhum campo pode estar em branco.")
-
+            
     def aplicar_mascara_telefone(self):
         texto = self.telefone_input.text()
         if re.match(r'^\(\d{2}\) \d{4,5}-\d{4}$|^\(\d{2}\) \d{4}-\d{4}$', texto):

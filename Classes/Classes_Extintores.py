@@ -2,19 +2,17 @@ from datetime import datetime
 from Classes.Classes_Modelos import Extintor, Registro
 from Classes.Classes_Selecao import SelecaoLocais, DetalhesChecklistSelecao
 from sqlalchemy.sql import or_
-import random
-import barcode
+import random, barcode
 from barcode.writer import ImageWriter
 from PIL import Image, ImageDraw, ImageFont
 from PyQt5.QtCore import Qt, QDate
 from PyQt5 import QtWidgets
 from PyQt5.QtGui import QColor, QIntValidator, QPixmap, QFont
 from PyQt5.QtWidgets import (
-    QDialog, QLabel, QPushButton, QComboBox, QLineEdit, QDateEdit,
-    QFormLayout, QMessageBox, QVBoxLayout, QHBoxLayout, QHeaderView,
-    QWidget, QSpacerItem, QSizePolicy, QTableWidget, QTableWidgetItem, QTabWidget,
+    QDialog, QLabel, QPushButton, QComboBox,  QLineEdit, QDateEdit,
+    QFormLayout, QMessageBox, QVBoxLayout, QHBoxLayout, QHeaderView, 
+    QWidget, QSpacerItem, QSizePolicy, QTableWidget, QTableWidgetItem,QTabWidget,
 )
-
 
 class CadastroExtintor(QDialog):
     def __init__(self, parent, session):
@@ -23,8 +21,8 @@ class CadastroExtintor(QDialog):
         self.parent = parent
         self.session = session
 
-        self.setWindowTitle("Cadastro de Extintor")
-
+        self.setWindowTitle("Street On Fire - Cadastro de Extintor")
+        self.setStyleSheet("background-color: #f66370;")
         self.localizacao_cadastro_label = QLabel("Localização/Setor do Extintor:")
         self.localizacao_cadastro_input = QLineEdit()
         self.localizacao_cadastro_input.setReadOnly(True)
@@ -156,8 +154,8 @@ class CadastroExtintor(QDialog):
 
     def closeEvent(self, event):
         resposta = QMessageBox.question(
-            self,
-            "Confirmação",
+            self, 
+            "Confirmação", 
             "Você tem certeza de que deseja fechar a janela?",
             QMessageBox.Yes | QMessageBox.No
         )
@@ -185,7 +183,7 @@ class CadastroExtintor(QDialog):
         codigo_barras = f"{data_formatada}{''.join(numeros_aleatorios)}"
 
         return codigo_barras
-
+    
     def cadastrar_extintor(self):
         localizacao = self.localizacao_cadastro_input.text()
         tipo = self.tipo_combobox.currentText()
@@ -213,9 +211,7 @@ class CadastroExtintor(QDialog):
                     self.session.add(extintor)
                     self.session.commit()
 
-                    QMessageBox.information(self.parent, "Sucesso",
-                                            "Extintor cadastrado com sucesso! Código gerado automaticamente: " + str(
-                                                extintor.id))
+                    QMessageBox.information(self.parent, "Sucesso", "Extintor cadastrado com sucesso! Código gerado automaticamente: " + str(extintor.id))
 
                     self.localizacao_cadastro_input.clear()
                     self.codigo_barras_input.clear()
@@ -236,19 +232,18 @@ class CadastroExtintor(QDialog):
                 QMessageBox.critical(self.parent, "Erro", f"Ocorreu um erro: {e}")
         else:
             QMessageBox.critical(self.parent, "Erro", "Preencha todos os campos antes de cadastrar.")
-
+    
     def load_extintores(self):
         return self.session.query(Extintor).all()
-
+    
     def verifica_codigo_barras(self, codigo_barras):
 
         if self.session.query(Extintor).filter_by(codigo_barras=codigo_barras).first():
             return True
         else:
-
+            
             return False
-
-
+        
 class ExtintoresCadastrados(QtWidgets.QWidget):
     def __init__(self, parent, session):
         super().__init__()
@@ -256,9 +251,9 @@ class ExtintoresCadastrados(QtWidgets.QWidget):
         self.session = session
         self.details_dialog = None
 
-        layout = QVBoxLayout()
+        layout = QVBoxLayout() 
 
-        self.setWindowTitle("Extintores Cadastrados")
+        self.setWindowTitle("Street On Fire - Extintores Cadastrados")
         self.setGeometry(100, 100, 800, 600)
 
         # Adicione os elementos de pesquisa à interface de usuário na guia de saídas
@@ -270,7 +265,7 @@ class ExtintoresCadastrados(QtWidgets.QWidget):
 
         # Conecte o sinal textChanged ao método de pesquisa
         self.search_line_edit.textChanged.connect(self.pesquisa_extintores_por_campos)
-
+        
         search_layout.addWidget(self.search_line_edit)
         search_layout.addWidget(self.search_button)
         layout.addLayout(search_layout)
@@ -281,8 +276,7 @@ class ExtintoresCadastrados(QtWidgets.QWidget):
 
         self.extintor_table = QTableWidget()
         self.extintor_table.setColumnCount(8)  # Ajuste o número de colunas para 8
-        self.extintor_table.setHorizontalHeaderLabels(
-            ["ID Extintor", "Tipo", "Localização", "Status", "Data Fabricação", "Data Validade", "Peso", "Pressão"])
+        self.extintor_table.setHorizontalHeaderLabels(["ID Extintor", "Tipo", "Localização", "Status", "Data Fabricação", "Data Validade", "Peso", "Pressão"])
         self.extintor_table.itemClicked.connect(self.mostra_detalhes_extintor)
 
         table_size_policy = QSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
@@ -397,9 +391,8 @@ class ExtintoresCadastrados(QtWidgets.QWidget):
                 self.details_dialog.accept()
 
             self.details_dialog = DetalhesExtintor(extintor, self.session, self, parent=self)
-            self.details_dialog.setWindowTitle("Detalhes do Extintor")
+            self.details_dialog.setWindowTitle("Street On Fire - Detalhes do Extintor")
             self.details_dialog.exec_()
-
 
 class DetalhesExtintor(QDialog):
     def __init__(self, extintor, session, main_window, parent=None):
@@ -409,7 +402,7 @@ class DetalhesExtintor(QDialog):
         self.main_window = main_window
 
         self.details_dialog = None
-
+        self.setStyleSheet("background-color: #f66370;")
         layout = QVBoxLayout()
 
         tab_widget = QTabWidget()
@@ -436,10 +429,8 @@ class DetalhesExtintor(QDialog):
             details_layout.addWidget(label)
 
         # Adicione as novas labels para "Data da Última Manutenção" e "Data da Próxima Manutenção"
-        ultima_manutencao_text = extintor.data_ultima_manutencao.strftime(
-            '%d/%m/%Y') if extintor.data_ultima_manutencao is not None else "N/A"
-        proxima_manutencao_text = extintor.data_proxima_manutencao.strftime(
-            '%d/%m/%Y') if extintor.data_proxima_manutencao is not None else "N/A"
+        ultima_manutencao_text = extintor.data_ultima_manutencao.strftime('%d/%m/%Y') if extintor.data_ultima_manutencao is not None else "N/A"
+        proxima_manutencao_text = extintor.data_proxima_manutencao.strftime('%d/%m/%Y') if extintor.data_proxima_manutencao is not None else "N/A"
 
         ultima_manutencao_label = QLabel(f"Data da Última Manutenção: {ultima_manutencao_text}")
         proxima_manutencao_label = QLabel(f"Data da Próxima Manutenção: {proxima_manutencao_text}")
@@ -463,8 +454,7 @@ class DetalhesExtintor(QDialog):
         self.historico_table.setColumnCount(5)  # Defina o número de colunas conforme necessário
 
         # Defina os cabeçalhos da tabela
-        self.historico_table.setHorizontalHeaderLabels(
-            ["ID", "Data Manutenção", "Data Validade", "Responsável", "Tipo"])
+        self.historico_table.setHorizontalHeaderLabels(["ID", "Data Manutenção", "Data Validade", "Responsável", "Tipo"])
 
         # Defina o redimensionamento das colunas para que elas se ajustem ao conteúdo
         self.historico_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeToContents)
@@ -475,7 +465,7 @@ class DetalhesExtintor(QDialog):
         self.historico_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.historico_table.setSelectionMode(QTableWidget.SingleSelection)
 
-        self.historico_table.itemClicked.connect(self.mostra_detalhes_checklist)
+        self.historico_table.itemClicked.connect(self.mostra_detalhes_extintor)
 
         # Carregue os registros de manutenção relacionados a este extintor
         registros_manutencao = self.session.query(Registro).filter(Registro.extintor_id == str(self.extintor.id)).all()
@@ -484,7 +474,7 @@ class DetalhesExtintor(QDialog):
         self.historico_table.setRowCount(len(registros_manutencao))
         for index, registro in enumerate(registros_manutencao):
             self.historico_table.setItem(index, 0, QTableWidgetItem(str(registro.id)))
-            self.historico_table.setItem(index, 1, QTableWidgetItem(registro.data_manutencao.strftime('%d/%m/%Y')))
+            self.historico_table.setItem(index, 1, QTableWidgetItem(registro.data_manutencao.strftime('%d/%m/%Y')))   
             self.historico_table.setItem(index, 2, QTableWidgetItem(registro.validade_manutencao.strftime('%d/%m/%Y')))
             self.historico_table.setItem(index, 3, QTableWidgetItem(registro.responsavel))
             self.historico_table.setItem(index, 4, QTableWidgetItem(registro.tipo))
@@ -593,7 +583,7 @@ class DetalhesExtintor(QDialog):
         """
         self.setStyleSheet(CSS)
 
-    def mostra_detalhes_checklist(self, item):
+    def mostra_detalhes_extintor(self, item):
         row = item.row()
         id = self.historico_table.item(row, 0).text()
         registro = self.session.query(Registro).filter_by(id=id).first()
@@ -603,7 +593,7 @@ class DetalhesExtintor(QDialog):
                 self.details_dialog.accept()
 
             self.details_dialog = DetalhesChecklistSelecao(registro, self.session, self, parent=self)
-            self.details_dialog.setWindowTitle("Detalhes do Checklist")
+            self.details_dialog.setWindowTitle("Street On Fire - Detalhes do Extintor")
             self.details_dialog.exec_()
 
     def gerar_etiqueta(self):
@@ -638,8 +628,7 @@ class DetalhesExtintor(QDialog):
 
             # Adicione o texto à imagem com uma fonte menor
             font = ImageFont.truetype("arial.ttf", 12)  # Reduza o tamanho da fonte
-            draw.text(text_position, f"ID: {id_extintor} - Tipo: {tipo_extintor} - Localização: {localizacao_extintor}",
-                      fill=text_color, font=font)
+            draw.text(text_position, f"ID: {id_extintor} - Tipo: {tipo_extintor} - Localização: {localizacao_extintor}", fill=text_color, font=font)
 
             # Salve a imagem resultante
             file_extension = "png"
@@ -673,13 +662,13 @@ class DetalhesExtintor(QDialog):
 
         if extintor:
             edit_dialog = EditarExtintor(self.session, extintor, parent=self)
-            edit_dialog.setWindowTitle("Editar Extintor")
+            edit_dialog.setWindowTitle("Street On Fire - Edição de Extintor")
 
             result = edit_dialog.exec_()
 
             if result == QDialog.Accepted:
                 self.accept()
-
+                
     def apaga_extintor(self):
         confirmacao = QMessageBox.question(
             self, "Confirmação", "Tem certeza de que deseja apagar o Extintor?",
@@ -697,14 +686,12 @@ class DetalhesExtintor(QDialog):
                 QMessageBox.information(self, "Sucesso", "Extintor excluído com sucesso.")
                 self.accept()
 
-
 class EditarExtintor(QDialog):
 
     def __init__(self, session, extintor, parent=None):
         super().__init__(parent)
         self.session = session
         self.extintor = extintor
-        self.setWindowTitle("Editar Extintor")
         self.setGeometry(100, 100, 600, 400)
 
         layout = QFormLayout()
@@ -713,12 +700,12 @@ class EditarExtintor(QDialog):
         self.localizacao_input.setText(self.extintor.localizacao)
         self.localizacao_input.setPlaceholderText("Nova Localização")
         layout.addRow("Localização:", self.localizacao_input)
-
+        
         self.codigo_barras_input = QLineEdit()
         self.codigo_barras_input.setText(self.extintor.codigo_barras)
         self.codigo_barras_input.setPlaceholderText("Digite o novo código de barras (se aplicável).")
         layout.addRow("Codigo de Barras:", self.codigo_barras_input)
-
+                
         self.tipo_cadastro_label = QLabel("Tipo do Extintor:")
         self.tipo_combobox = QComboBox()
         tipos = [
@@ -792,10 +779,10 @@ class EditarExtintor(QDialog):
 
             if codigo_barras != self.extintor.codigo_barras:
                 self.extintor.codigo_barras = codigo_barras
-
+                
             if localizacao != self.extintor.localizacao:
                 self.extintor.localizacao = localizacao
-
+                
             if tipo != self.extintor.tipo:
                 self.extintor.tipo = tipo
 
@@ -821,22 +808,19 @@ class EditarExtintor(QDialog):
         else:
             QMessageBox.warning(self, "Aviso", "Nenhum campo pode estar em branco.")
 
-
 class StatusChangeDialog(QDialog):
     def __init__(self, extintor, session, parent=None):
         super().__init__(parent)
         self.extintor = extintor
         self.session = session
-        self.setWindowTitle("Alteração de Status Extintor")
+        self.setWindowTitle("Street On Fire - Alteração de Status")
         layout = QVBoxLayout()
 
         status_label = QLabel("Novo Status do Extintor:")
         layout.addWidget(status_label)
 
         self.status_combo = QComboBox()
-        self.status_combo.addItems(
-            ["Selecione um novo Status", "Extintor - Ativo", "Extintor - Em Manutenção", "Extintor - Descartado",
-             "Extintor - Vazio"])
+        self.status_combo.addItems(["Selecione um novo Status", "Extintor - Ativo", "Extintor - Em Manutenção", "Extintor - Descartado", "Extintor - Vazio"])
         layout.addWidget(self.status_combo)
 
         confirm_button = QPushButton("Confirmar")
